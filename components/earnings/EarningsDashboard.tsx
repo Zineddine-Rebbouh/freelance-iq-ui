@@ -6,7 +6,10 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { LineChart, Line, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
-import { TrendingUp, TrendingDown, DollarSign, AlertCircle, Plus } from 'lucide-react';
+import { TrendingUp, TrendingDown, DollarSign, AlertCircle, Plus, Eye, Trash2, Download } from 'lucide-react';
+import { AddInvoiceModal } from '@/components/earnings/AddInvoiceModal';
+import { InvoicePaymentModal } from '@/components/earnings/InvoicePaymentModal';
+import { ConfirmationDialog } from '@/components/common/ConfirmationDialog';
 
 const monthlyData = [
   { month: 'Jan', actual: 5200, projected: 5500, target: 8000 },
@@ -26,14 +29,22 @@ const clientProfitability = [
 ];
 
 const invoices = [
-  { id: '1', client: 'TechCorp', amount: 3500, date: '2025-06-15', status: 'paid' },
-  { id: '2', client: 'StartupX', amount: 2200, date: '2025-06-10', status: 'pending' },
-  { id: '3', client: 'Agency Z', amount: 1800, date: '2025-06-05', status: 'paid' },
-  { id: '4', client: 'ConsultCo', amount: 2100, date: '2025-05-28', status: 'overdue' },
+  { id: '1', client: 'TechCorp', amount: 3500, date: '2025-06-15', status: 'paid', dueDate: '2025-07-15', project: 'Dashboard Redesign' },
+  { id: '2', client: 'StartupX', amount: 2200, date: '2025-06-10', status: 'pending', dueDate: '2025-07-10', project: 'API Development' },
+  { id: '3', client: 'Agency Z', amount: 1800, date: '2025-06-05', status: 'paid', dueDate: '2025-07-05', project: 'Website Maintenance' },
+  { id: '4', client: 'ConsultCo', amount: 2100, date: '2025-05-28', status: 'overdue', dueDate: '2025-06-28', project: 'Consulting Services' },
+  { id: '5', client: 'TechCorp', amount: 4200, date: '2025-05-20', status: 'paid', dueDate: '2025-06-20', project: 'Feature Development' },
+  { id: '6', client: 'StartupX', amount: 1500, date: '2025-05-15', status: 'paid', dueDate: '2025-06-15', project: 'Bug Fixes' },
 ];
 
 export function EarningsDashboard() {
   const [activeTab, setActiveTab] = useState('overview');
+  const [showAddInvoiceModal, setShowAddInvoiceModal] = useState(false);
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(null);
+  const [selectedInvoiceAmount, setSelectedInvoiceAmount] = useState(0);
+
   const currentMonth = 9200;
   const target = 8000;
   const projection = 9500;
@@ -41,6 +52,27 @@ export function EarningsDashboard() {
   const deltaPercent = ((currentMonth - lastMonth) / lastMonth * 100).toFixed(1);
 
   const concentrationRisk = clientProfitability[0].percentage;
+
+  const handleAddInvoice = (data: any) => {
+    console.log('[v0] New invoice:', data);
+    setShowAddInvoiceModal(false);
+  };
+
+  const handleRecordPayment = (data: any) => {
+    console.log('[v0] Payment recorded:', data);
+    setShowPaymentModal(false);
+  };
+
+  const handleDeleteInvoice = () => {
+    console.log('[v0] Invoice deleted:', selectedInvoiceId);
+    setShowDeleteConfirm(false);
+  };
+
+  const openPaymentModal = (invoiceId: string, amount: number) => {
+    setSelectedInvoiceId(invoiceId);
+    setSelectedInvoiceAmount(amount);
+    setShowPaymentModal(true);
+  };
 
   return (
     <div className="space-y-6">
@@ -50,7 +82,7 @@ export function EarningsDashboard() {
           <h1 className="text-2xl font-bold text-foreground">Earnings</h1>
           <p className="text-sm text-muted-foreground mt-1">Financial overview and revenue forecasting</p>
         </div>
-        <Button className="bg-primary hover:bg-primary/90">
+        <Button className="bg-primary hover:bg-primary/90" onClick={() => setShowAddInvoiceModal(true)}>
           <Plus className="w-4 h-4 mr-2" />
           Add Invoice
         </Button>
@@ -214,6 +246,23 @@ export function EarningsDashboard() {
                     >
                       {invoice.status}
                     </Badge>
+                    <button
+                      onClick={() => openPaymentModal(invoice.id, invoice.amount)}
+                      className="p-1 rounded hover:bg-primary/10 transition-colors text-muted-foreground hover:text-primary"
+                      title="Record payment"
+                    >
+                      <Eye className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => {
+                        setSelectedInvoiceId(invoice.id);
+                        setShowDeleteConfirm(true);
+                      }}
+                      className="p-1 rounded hover:bg-danger/10 transition-colors text-muted-foreground hover:text-danger"
+                      title="Delete invoice"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
               ))}
@@ -221,6 +270,26 @@ export function EarningsDashboard() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Modals */}
+      <AddInvoiceModal isOpen={showAddInvoiceModal} onClose={() => setShowAddInvoiceModal(false)} onSubmit={handleAddInvoice} />
+      <InvoicePaymentModal
+        isOpen={showPaymentModal}
+        onClose={() => setShowPaymentModal(false)}
+        invoiceNumber={`INV-${selectedInvoiceId}`}
+        amount={selectedInvoiceAmount}
+        onSubmit={handleRecordPayment}
+      />
+      <ConfirmationDialog
+        isOpen={showDeleteConfirm}
+        onClose={() => setShowDeleteConfirm(false)}
+        onConfirm={handleDeleteInvoice}
+        title="Delete Invoice"
+        message="Are you sure you want to delete this invoice? This action cannot be undone."
+        confirmText="Delete"
+        cancelText="Keep Invoice"
+        variant="danger"
+      />
     </div>
   );
 }

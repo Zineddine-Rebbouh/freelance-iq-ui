@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { OpportunityCard, Opportunity } from './OpportunityCard';
+import { AddOpportunityModal } from '@/components/pipeline/AddOpportunityModal';
 import { Button } from '@/components/ui/button';
 import { Plus, Settings2, Filter } from 'lucide-react';
 
@@ -15,9 +16,15 @@ interface PipelineBoardProps {
 
 export function PipelineBoard({ opportunities, onAdvanceStage, onCardClick }: PipelineBoardProps) {
   const [selectedStage, setSelectedStage] = useState<typeof STAGES[number] | null>(null);
+  const [showAddOpportunityModal, setShowAddOpportunityModal] = useState(false);
 
   const getOpportunitiesByStage = (stage: typeof STAGES[number]) => {
     return opportunities.filter(opp => opp.stage === stage);
+  };
+
+  const handleAddOpportunity = (data: any) => {
+    console.log('[v0] New opportunity:', data);
+    setShowAddOpportunityModal(false);
   };
 
   return (
@@ -39,7 +46,7 @@ export function PipelineBoard({ opportunities, onAdvanceStage, onCardClick }: Pi
             <Settings2 className="w-4 h-4 mr-2" />
             Columns
           </Button>
-          <Button size="sm" className="bg-primary hover:bg-primary/90">
+          <Button size="sm" className="bg-primary hover:bg-primary/90" onClick={() => setShowAddOpportunityModal(true)}>
             <Plus className="w-4 h-4 mr-2" />
             Add Opportunity
           </Button>
@@ -115,6 +122,9 @@ export function PipelineBoard({ opportunities, onAdvanceStage, onCardClick }: Pi
           );
         })}
       </div>
+
+      {/* Modals */}
+      <AddOpportunityModal isOpen={showAddOpportunityModal} onClose={() => setShowAddOpportunityModal(false)} onSubmit={handleAddOpportunity} />
     </div>
   );
 }
