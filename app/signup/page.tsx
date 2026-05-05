@@ -11,6 +11,10 @@ export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [verificationCode, setVerificationCode] = useState(['', '', '', '', '', '']);
+  const [verificationSent, setVerificationSent] = useState(false);
+  const [verificationAttempt, setVerificationAttempt] = useState(0);
+  const [resendCountdown, setResendCountdown] = useState(0);
+  const [isVerified, setIsVerified] = useState(false);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -95,12 +99,57 @@ export default function SignupPage() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleNext = () => {
-    if (validateStep()) {
-      if (step < 4) {
-        setStep(step + 1);
+  const verifyEmailCode = () => {
+    const code = verificationCode.join('');
+    if (code.length !== 6) {
+      setErrors({ verificationCode: 'Please enter all 6 digits' });
+      return;
+    }
+    // Simulate verification - any code that starts with 1 passes
+    if (code === '123456' || code[0] === '1') {
+      setIsVerified(true);
+      setVerificationAttempt(0);
+    } else {
+      setVerificationAttempt(prev => prev + 1);
+      if (verificationAttempt >= 2) {
+        setErrors({ verificationCode: 'Too many failed attempts. Please resend code.' });
       } else {
+        setErrors({ verificationCode: 'Invalid code. Try again.' });
+      }
+      setVerificationCode(['', '', '', '', '', '']);
+    }
+  };
+
+  const handleResendCode = () => {
+    console.log('[v0] Resending verification code to', formData.email);
+    setVerificationSent(true);
+    setResendCountdown(30);
+    setVerificationAttempt(0);
+    const interval = setInterval(() => {
+      setResendCountdown(prev => {
+        if (prev <= 1) {
+          clearInterval(interval);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  };
+
+  const handleNext = () => {
+    if (step === 4) {
+      if (isVerified) {
         window.location.href = '/onboarding';
+      } else {
+        verifyEmailCode();
+      }
+    } else if (validateStep()) {
+      if (step < 4) {
+        if (step === 3) {
+          setVerificationSent(true);
+          setResendCountdown(30);
+        }
+        setStep(step + 1);
       }
     }
   };
@@ -377,50 +426,76 @@ export default function SignupPage() {
           {/* Step 4: Email Verification */}
           {step === 4 && (
             <>
-              <h2 className="text-2xl font-bold text-foreground mb-1">Verify Your Email</h2>
-              <p className="text-muted-foreground text-sm mb-6">We've sent a verification code to {formData.email}</p>
+              {!isVerified ? (
+                <>
+                  <h2 className="text-2xl font-bold text-foreground mb-1">Verify Your Email</h2>
+                  <p className="text-muted-foreground text-sm mb-6">We've sent a verification code to {formData.email}</p>
 
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium mb-3">Enter verification code</label>
-                  <div className="flex gap-2 justify-between">
-                    {verificationCode.map((code, idx) => (
-                      <input
-                        key={idx}
-                        type="text"
-                        maxLength={1}
-                        value={code}
-                        onChange={(e) => {
-                          const newCode = [...verificationCode];
-                          newCode[idx] = e.target.value;
-                          setVerificationCode(newCode);
-                          if (e.target.value && idx < 5) {
-                            const nextInput = document.querySelector(`input[placeholder="Code digit"]`) as HTMLInputElement;
-                            if (nextInput) nextInput.focus();
-                          }
-                        }}
-                        placeholder="0"
-                        className="w-12 h-12 text-center text-lg font-semibold border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-input"
-                      />
-                    ))}
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium mb-3">Enter 6-digit verification code</label>
+                      <div className="flex gap-2 justify-between">
+                        {verificationCode.map((code, idx) => (
+                          <input
+                            key={idx}
+                            type="text"
+                            maxLength={1}
+                            inputMode="numeric"
+                            value={code}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              if (/^\d*$/.test(val)) {
+                                const newCode = [...verificationCode];
+                                newCode[idx] = val;
+                                setVerificationCode(newCode);
+                                if (val && idx < 5) {
+                                  const inputs = document.querySelectorAll('input[inputMode="numeric"]');
+                                  if (inputs[idx + 1]) (inputs[idx + 1] as HTMLInputElement).focus();
+                                }
+                              }
+                            }}
+                            placeholder="0"
+                            className="w-12 h-12 text-center text-lg font-semibold border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-input"
+                          />
+                        ))}
+                      </div>
+                      {errors.verificationCode && <p className="text-xs text-danger mt-2">{errors.verificationCode}</p>}
+                    </div>
+
+                    <div className="text-center pt-2">
+                      <p className="text-sm text-muted-foreground">
+                        Didn't receive code?{' '}
+                        <button
+                          type="button"
+                          onClick={handleResendCode}
+                          disabled={resendCountdown > 0}
+                          className={`font-medium ${resendCountdown > 0 ? 'text-muted-foreground cursor-not-allowed' : 'text-primary hover:underline'}`}
+                        >
+                          {resendCountdown > 0 ? `Resend in ${resendCountdown}s` : 'Resend code'}
+                        </button>
+                      </p>
+                    </div>
                   </div>
-                </div>
 
-                <div className="text-center">
-                  <p className="text-sm text-muted-foreground">
-                    Didn't receive code?{' '}
-                    <button className="text-primary hover:underline font-medium">
-                      Resend in 30s
-                    </button>
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-6 p-4 bg-success/5 rounded-lg border border-success/20">
-                <p className="text-sm text-success font-medium">
-                  ✓ Email verified successfully
-                </p>
-              </div>
+                  <div className="mt-6 p-4 bg-primary/5 rounded-lg border border-primary/20">
+                    <p className="text-xs text-foreground">
+                      Demo: Enter <span className="font-mono font-semibold">123456</span> or any code starting with 1 to verify
+                    </p>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="text-center">
+                    <div className="flex justify-center mb-4">
+                      <div className="w-16 h-16 bg-success/10 rounded-full flex items-center justify-center">
+                        <Check className="w-8 h-8 text-success" />
+                      </div>
+                    </div>
+                    <h2 className="text-2xl font-bold text-foreground mb-2">Email Verified!</h2>
+                    <p className="text-muted-foreground text-sm mb-6">Your account is ready to use. Let's complete your setup.</p>
+                  </div>
+                </>
+              )}
             </>
           )}
 

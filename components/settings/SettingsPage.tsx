@@ -19,33 +19,50 @@ const platforms: ConnectedPlatform[] = [
 ];
 
 export function SettingsPage() {
-  const [activeTab, setActiveTab] = useState<'profile' | 'platforms' | 'preferences' | 'billing'>('profile');
+  const [activeTab, setActiveTab] = useState<'profile' | 'platforms' | 'notifications' | 'ai-settings' | 'billing' | 'security' | 'integrations'>('profile');
+  const [saveSuccess, setSaveSuccess] = useState(false);
   const [notifications, setNotifications] = useState({
     newOpportunities: true,
     interviews: true,
     earnings: true,
     marketUpdates: true,
+    platformUpdates: true,
+    clientMessages: true,
   });
+
+  const handleSave = () => {
+    setSaveSuccess(true);
+    setTimeout(() => setSaveSuccess(false), 2000);
+  };
+
+  const tabs = ['profile', 'platforms', 'notifications', 'ai-settings', 'billing', 'security', 'integrations'] as const;
 
   return (
     <div className="space-y-8">
       {/* Page Header */}
       <div>
-        <h1 className="display-xl font-display">Settings</h1>
-        <p className="body-md text-muted-foreground mt-1">Manage your account, preferences, and integrations</p>
+        <h1 className="text-3xl font-bold text-foreground">Settings</h1>
+        <p className="text-muted-foreground mt-1">Manage your account, preferences, and integrations</p>
       </div>
 
+      {/* Success Message */}
+      {saveSuccess && (
+        <div className="p-4 bg-success/10 border border-success/20 rounded-lg text-sm text-success font-medium">
+          ✓ Settings saved successfully
+        </div>
+      )}
+
       {/* Tabs */}
-      <div className="flex gap-2 border-b border-border">
-        {['profile', 'platforms', 'preferences', 'billing'].map((tab) => (
+      <div className="flex gap-2 border-b border-border overflow-x-auto">
+        {tabs.map((tab) => (
           <button
             key={tab}
-            onClick={() => setActiveTab(tab as typeof activeTab)}
-            className={`px-4 py-3 font-medium border-b-2 transition-colors ${
+            onClick={() => setActiveTab(tab)}
+            className={`px-4 py-3 font-medium border-b-2 transition-colors whitespace-nowrap ${
               activeTab === tab ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'
             }`}
           >
-            {tab.charAt(0).toUpperCase() + tab.slice(1)}
+            {tab.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
           </button>
         ))}
       </div>
@@ -135,7 +152,7 @@ export function SettingsPage() {
       )}
 
       {/* Notification Preferences */}
-      {activeTab === 'preferences' && (
+      {activeTab === 'notifications' && (
         <div className="space-y-6">
           <Card className="p-6">
             <h2 className="heading-md mb-4">Notifications</h2>
@@ -158,7 +175,7 @@ export function SettingsPage() {
           </Card>
 
           <Card className="p-6">
-            <h2 className="heading-md mb-4">AI Model Preferences</h2>
+            <h2 className="text-xl font-bold mb-4 text-foreground">AI Model Preferences</h2>
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium mb-2">Interview Question Difficulty</label>
@@ -177,6 +194,42 @@ export function SettingsPage() {
                 </select>
               </div>
               <Button className="w-full">Save Preferences</Button>
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {/* AI Settings */}
+      {activeTab === 'ai-settings' && (
+        <div className="space-y-6">
+          <Card className="p-6">
+            <h2 className="text-xl font-bold mb-4 text-foreground">AI Model Preferences</h2>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium mb-2">Interview Question Difficulty</label>
+                <select className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-input">
+                  <option>Medium</option>
+                  <option>Easy</option>
+                  <option>Hard</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-2">AI Tone Preference</label>
+                <select className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-input">
+                  <option>Professional & Formal</option>
+                  <option>Conversational</option>
+                  <option>Friendly</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-2">Proposal Template Style</label>
+                <select className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-input">
+                  <option>Detailed</option>
+                  <option>Concise</option>
+                  <option>Technical</option>
+                </select>
+              </div>
+              <Button className="w-full bg-primary hover:bg-primary/90" onClick={handleSave}>Save Preferences</Button>
             </div>
           </Card>
         </div>
@@ -223,6 +276,95 @@ export function SettingsPage() {
               </div>
               <Button variant="outline" className="w-full">Add Payment Method</Button>
             </div>
+          </Card>
+        </div>
+      )}
+
+      {/* Security */}
+      {activeTab === 'security' && (
+        <div className="space-y-6">
+          <Card className="p-6">
+            <h2 className="text-xl font-bold mb-4 text-foreground">Password & Security</h2>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium mb-2">Current Password</label>
+                <input type="password" placeholder="••••••••" className="w-full px-3 py-2 border border-border rounded-lg bg-input" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-2">New Password</label>
+                <input type="password" placeholder="••••••••" className="w-full px-3 py-2 border border-border rounded-lg bg-input" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-2">Confirm Password</label>
+                <input type="password" placeholder="••••••••" className="w-full px-3 py-2 border border-border rounded-lg bg-input" />
+              </div>
+              <Button className="w-full bg-primary hover:bg-primary/90" onClick={handleSave}>Update Password</Button>
+            </div>
+          </Card>
+
+          <Card className="p-6">
+            <h2 className="text-xl font-bold mb-4 text-foreground">Two-Factor Authentication</h2>
+            <p className="text-sm text-muted-foreground mb-4">Add an extra layer of security to your account</p>
+            <Button variant="outline" className="w-full">Enable 2FA</Button>
+          </Card>
+
+          <Card className="p-6">
+            <h2 className="text-xl font-bold mb-4 text-foreground">Active Sessions</h2>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between p-3 border border-border rounded-lg">
+                <div>
+                  <p className="font-medium text-sm">Chrome on Windows</p>
+                  <p className="text-xs text-muted-foreground">Last active: 5 minutes ago</p>
+                </div>
+                <Badge variant="secondary">Current</Badge>
+              </div>
+              <div className="flex items-center justify-between p-3 border border-border rounded-lg">
+                <div>
+                  <p className="font-medium text-sm">Safari on iPhone</p>
+                  <p className="text-xs text-muted-foreground">Last active: 2 hours ago</p>
+                </div>
+                <Button size="sm" variant="outline" className="text-danger">Sign out</Button>
+              </div>
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {/* Integrations */}
+      {activeTab === 'integrations' && (
+        <div className="space-y-6">
+          <Card className="p-6">
+            <h2 className="text-xl font-bold mb-4 text-foreground">Third-Party Integrations</h2>
+            <p className="text-sm text-muted-foreground mb-6">Connect external tools to enhance your workflow</p>
+            <div className="space-y-3">
+              {[
+                { name: 'Slack', connected: true, icon: '💬', description: 'Get notifications in Slack' },
+                { name: 'Google Calendar', connected: false, icon: '📅', description: 'Sync your calendar events' },
+                { name: 'Stripe', connected: true, icon: '💳', description: 'Track invoice payments' },
+                { name: 'Zapier', connected: false, icon: '⚡', description: 'Automate workflows' },
+              ].map(integration => (
+                <div key={integration.name} className="flex items-center justify-between p-4 border border-border rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <span className="text-2xl">{integration.icon}</span>
+                    <div>
+                      <p className="font-medium">{integration.name}</p>
+                      <p className="text-sm text-muted-foreground">{integration.description}</p>
+                    </div>
+                  </div>
+                  {integration.connected ? (
+                    <Button size="sm" variant="outline" className="text-danger">Disconnect</Button>
+                  ) : (
+                    <Button size="sm" className="bg-primary hover:bg-primary/90">Connect</Button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </Card>
+
+          <Card className="p-6">
+            <h2 className="text-xl font-bold mb-4 text-foreground">API Keys</h2>
+            <p className="text-sm text-muted-foreground mb-4">Manage API keys for programmatic access</p>
+            <Button variant="outline" className="w-full">Generate New Key</Button>
           </Card>
         </div>
       )}

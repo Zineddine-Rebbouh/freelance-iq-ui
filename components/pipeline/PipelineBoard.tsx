@@ -3,6 +3,8 @@
 import React, { useState } from 'react';
 import { OpportunityCard, Opportunity } from './OpportunityCard';
 import { AddOpportunityModal } from '@/components/pipeline/AddOpportunityModal';
+import { FiltersModal } from '@/components/pipeline/FiltersModal';
+import { ColumnsModal } from '@/components/pipeline/ColumnsModal';
 import { Button } from '@/components/ui/button';
 import { Plus, Settings2, Filter } from 'lucide-react';
 
@@ -17,6 +19,8 @@ interface PipelineBoardProps {
 export function PipelineBoard({ opportunities, onAdvanceStage, onCardClick }: PipelineBoardProps) {
   const [selectedStage, setSelectedStage] = useState<typeof STAGES[number] | null>(null);
   const [showAddOpportunityModal, setShowAddOpportunityModal] = useState(false);
+  const [showFiltersModal, setShowFiltersModal] = useState(false);
+  const [showColumnsModal, setShowColumnsModal] = useState(false);
 
   const getOpportunitiesByStage = (stage: typeof STAGES[number]) => {
     return opportunities.filter(opp => opp.stage === stage);
@@ -25,6 +29,14 @@ export function PipelineBoard({ opportunities, onAdvanceStage, onCardClick }: Pi
   const handleAddOpportunity = (data: any) => {
     console.log('[v0] New opportunity:', data);
     setShowAddOpportunityModal(false);
+  };
+
+  const handleApplyFilters = (filters: any) => {
+    console.log('[v0] Filters applied:', filters);
+  };
+
+  const handleApplyColumns = (columns: any) => {
+    console.log('[v0] Columns applied:', columns);
   };
 
   return (
@@ -38,11 +50,11 @@ export function PipelineBoard({ opportunities, onAdvanceStage, onCardClick }: Pi
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" onClick={() => setShowFiltersModal(true)}>
             <Filter className="w-4 h-4 mr-2" />
             Filter
           </Button>
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" onClick={() => setShowColumnsModal(true)}>
             <Settings2 className="w-4 h-4 mr-2" />
             Columns
           </Button>
@@ -125,6 +137,8 @@ export function PipelineBoard({ opportunities, onAdvanceStage, onCardClick }: Pi
 
       {/* Modals */}
       <AddOpportunityModal isOpen={showAddOpportunityModal} onClose={() => setShowAddOpportunityModal(false)} onSubmit={handleAddOpportunity} />
+      <FiltersModal isOpen={showFiltersModal} onClose={() => setShowFiltersModal(false)} onApply={handleApplyFilters} />
+      <ColumnsModal isOpen={showColumnsModal} onClose={() => setShowColumnsModal(false)} onApply={handleApplyColumns} />
     </div>
   );
 }

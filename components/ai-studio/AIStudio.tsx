@@ -6,8 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Download, Zap, Copy } from 'lucide-react';
 import { CVEditor } from './CVEditor';
-import { ProposalGenerator } from './ProposalGenerator';
-import { CoverLetterBuilder } from './CoverLetterBuilder';
+import { ProposalTemplates } from './ProposalTemplates';
+import { CoverLetterTemplates } from './CoverLetterTemplates';
 
 interface AIStudioProps {
   masterId?: string;
@@ -85,11 +85,11 @@ export function AIStudio({ masterId }: AIStudioProps) {
         </TabsContent>
 
         <TabsContent value="proposal" className="mt-6">
-          <ProposalGenerator masterCV={masterCV} />
+          <ProposalTemplates onSelectTemplate={(template) => console.log('[v0] Selected template:', template)} />
         </TabsContent>
 
         <TabsContent value="cover-letter" className="mt-6">
-          <CoverLetterBuilder masterCV={masterCV} />
+          <CoverLetterTemplates onSelectTemplate={(template) => console.log('[v0] Selected template:', template)} />
         </TabsContent>
       </Tabs>
     </div>
