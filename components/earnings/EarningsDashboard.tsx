@@ -1,0 +1,226 @@
+'use client';
+
+import React, { useState } from 'react';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { LineChart, Line, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
+import { TrendingUp, TrendingDown, DollarSign, AlertCircle, Plus } from 'lucide-react';
+
+const monthlyData = [
+  { month: 'Jan', actual: 5200, projected: 5500, target: 8000 },
+  { month: 'Feb', actual: 6800, projected: 7200, target: 8000 },
+  { month: 'Mar', actual: 8500, projected: 8800, target: 8000 },
+  { month: 'Apr', actual: 7200, projected: 7500, target: 8000 },
+  { month: 'May', actual: 8500, projected: 9000, target: 8000 },
+  { month: 'Jun', actual: 9200, projected: 9500, target: 8000 },
+];
+
+const clientProfitability = [
+  { name: 'TechCorp', revenue: 12500, percentage: 32, ratePerHour: 95 },
+  { name: 'StartupX', revenue: 8900, percentage: 22, ratePerHour: 85 },
+  { name: 'Agency Z', revenue: 7200, percentage: 18, ratePerHour: 70 },
+  { name: 'ConsultCo', revenue: 6500, percentage: 16, ratePerHour: 80 },
+  { name: 'Other Clients', revenue: 3900, percentage: 12, ratePerHour: 75 },
+];
+
+const invoices = [
+  { id: '1', client: 'TechCorp', amount: 3500, date: '2025-06-15', status: 'paid' },
+  { id: '2', client: 'StartupX', amount: 2200, date: '2025-06-10', status: 'pending' },
+  { id: '3', client: 'Agency Z', amount: 1800, date: '2025-06-05', status: 'paid' },
+  { id: '4', client: 'ConsultCo', amount: 2100, date: '2025-05-28', status: 'overdue' },
+];
+
+export function EarningsDashboard() {
+  const [activeTab, setActiveTab] = useState('overview');
+  const currentMonth = 9200;
+  const target = 8000;
+  const projection = 9500;
+  const lastMonth = 8500;
+  const deltaPercent = ((currentMonth - lastMonth) / lastMonth * 100).toFixed(1);
+
+  const concentrationRisk = clientProfitability[0].percentage;
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Earnings</h1>
+          <p className="text-sm text-muted-foreground mt-1">Financial overview and revenue forecasting</p>
+        </div>
+        <Button className="bg-primary hover:bg-primary/90">
+          <Plus className="w-4 h-4 mr-2" />
+          Add Invoice
+        </Button>
+      </div>
+
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card className="p-4">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Current Month</p>
+              <p className="text-3xl font-bold text-foreground mt-2">${(currentMonth / 1000).toFixed(1)}k</p>
+              <p className={`text-xs mt-1 flex items-center gap-1 ${deltaPercent > 0 ? 'text-success' : 'text-danger'}`}>
+                {deltaPercent > 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
+                {Math.abs(Number(deltaPercent))}% vs last month
+              </p>
+            </div>
+            <DollarSign className="w-8 h-8 text-primary/20" />
+          </div>
+        </Card>
+
+        <Card className="p-4">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Monthly Target</p>
+              <p className="text-3xl font-bold text-foreground mt-2">${(target / 1000).toFixed(1)}k</p>
+              <p className="text-xs text-success mt-1">On track (115%)</p>
+            </div>
+            <TrendingUp className="w-8 h-8 text-success/20" />
+          </div>
+        </Card>
+
+        <Card className="p-4">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">90-Day Projection</p>
+              <p className="text-3xl font-bold text-foreground mt-2">${(projection / 1000).toFixed(1)}k</p>
+              <p className="text-xs text-muted-foreground mt-1">Confidence: 85%</p>
+            </div>
+            <TrendingUp className="w-8 h-8 text-primary/20" />
+          </div>
+        </Card>
+
+        <Card className={`p-4 border-l-4 ${concentrationRisk > 40 ? 'border-l-danger' : 'border-l-warning'}`}>
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Top Client Risk</p>
+              <p className="text-3xl font-bold text-foreground mt-2">{concentrationRisk}%</p>
+              <p className={`text-xs mt-1 ${concentrationRisk > 40 ? 'text-danger' : 'text-warning'} flex items-center gap-1`}>
+                <AlertCircle className="w-3 h-3" />
+                {concentrationRisk > 40 ? 'High risk' : 'Monitor'}
+              </p>
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      {/* Tabs */}
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <TabsList className="grid w-full grid-cols-3 bg-transparent border-b border-border rounded-none">
+          <TabsTrigger value="overview">Revenue Chart</TabsTrigger>
+          <TabsTrigger value="profitability">Client Profitability</TabsTrigger>
+          <TabsTrigger value="invoices">Invoice Tracker</TabsTrigger>
+        </TabsList>
+
+        {/* Revenue Chart Tab */}
+        <TabsContent value="overview" className="mt-6">
+          <Card className="p-6">
+            <h3 className="font-semibold text-foreground mb-4">Actual vs Projected Revenue</h3>
+            <ResponsiveContainer width="100%" height={350}>
+              <AreaChart data={monthlyData}>
+                <defs>
+                  <linearGradient id="colorActual" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#4F46E5" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#4F46E5" stopOpacity={0} />
+                  </linearGradient>
+                  <linearGradient id="colorTarget" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#059669" stopOpacity={0.2} />
+                    <stop offset="95%" stopColor="#059669" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <XAxis dataKey="month" stroke="#64748B" />
+                <YAxis stroke="#64748B" />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid #E2E8F0',
+                    borderRadius: '8px',
+                  }}
+                  formatter={(value) => `$${value}`}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="actual"
+                  stroke="#4F46E5"
+                  strokeWidth={2}
+                  fillOpacity={1}
+                  fill="url(#colorActual)"
+                  name="Actual"
+                />
+                <Area
+                  type="monotone"
+                  dataKey="target"
+                  stroke="#059669"
+                  strokeWidth={2}
+                  fill="url(#colorTarget)"
+                  name="Target"
+                  opacity={0.3}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </Card>
+        </TabsContent>
+
+        {/* Client Profitability Tab */}
+        <TabsContent value="profitability" className="mt-6">
+          <Card className="p-6">
+            <h3 className="font-semibold text-foreground mb-4">Client Profitability</h3>
+            <div className="space-y-4">
+              {clientProfitability.map((client, idx) => (
+                <div key={idx} className="border-b border-border pb-4 last:border-0">
+                  <div className="flex items-center justify-between mb-2">
+                    <div>
+                      <p className="font-medium text-foreground">{client.name}</p>
+                      <p className="text-xs text-muted-foreground">${client.ratePerHour}/hr effective rate</p>
+                    </div>
+                    <p className="text-lg font-bold text-foreground">${(client.revenue / 1000).toFixed(1)}k</p>
+                  </div>
+                  <div className="w-full bg-muted rounded-full h-2">
+                    <div
+                      className={`h-2 rounded-full ${client.percentage > 40 ? 'bg-danger' : client.percentage > 30 ? 'bg-warning' : 'bg-success'}`}
+                      style={{ width: `${client.percentage}%` }}
+                    />
+                  </div>
+                  <p className={`text-xs mt-2 font-medium ${client.percentage > 40 ? 'text-danger' : 'text-muted-foreground'}`}>
+                    {client.percentage}% of income
+                  </p>
+                </div>
+              ))}
+            </div>
+          </Card>
+        </TabsContent>
+
+        {/* Invoice Tracker Tab */}
+        <TabsContent value="invoices" className="mt-6">
+          <Card className="p-6">
+            <h3 className="font-semibold text-foreground mb-4">Recent Invoices</h3>
+            <div className="space-y-3">
+              {invoices.map((invoice) => (
+                <div key={invoice.id} className="flex items-center justify-between p-3 border border-border rounded-lg hover:bg-muted/50 transition-colors">
+                  <div className="flex-1">
+                    <p className="font-medium text-foreground text-sm">{invoice.client}</p>
+                    <p className="text-xs text-muted-foreground">{invoice.date}</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <p className="font-semibold text-foreground">${invoice.amount}</p>
+                    <Badge
+                      variant="secondary"
+                      className={`text-xs ${invoice.status === 'paid' ? 'bg-success/20 text-success border-success/30' : invoice.status === 'pending' ? 'bg-warning/20 text-warning border-warning/30' : 'bg-danger/20 text-danger border-danger/30'}`}
+                    >
+                      {invoice.status}
+                    </Badge>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
