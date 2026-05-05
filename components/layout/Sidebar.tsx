@@ -12,6 +12,7 @@ import {
   Users,
   BarChart3,
   Settings,
+  HelpCircle,
   Menu,
   X,
 } from 'lucide-react';
@@ -30,6 +31,7 @@ const navItems = [
   { label: 'Clients', href: '/clients', icon: Users },
   { label: 'Market Intel', href: '/market-intel', icon: BarChart3 },
   { label: 'Settings', href: '/settings', icon: Settings },
+  { label: 'Help', href: '/help', icon: HelpCircle },
 ];
 
 export default function Sidebar({ open, onToggle }: SidebarProps) {
