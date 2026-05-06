@@ -7,8 +7,27 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { MessageSquare, FileText, TrendingUp, Plus, Mail, AlertCircle } from 'lucide-react';
+import { AddClientModal } from '@/components/clients/AddClientModal';
+import { ClientDetailModal } from '@/components/clients/ClientDetailModal';
 
-const clients = [
+interface Client {
+  id: string;
+  name: string;
+  status: string;
+  totalRevenue: number;
+  projects: number;
+  lastContact: string;
+  healthScore: number;
+  reEngagementAlert: boolean;
+  email?: string;
+  company?: string;
+  phone?: string;
+  website?: string;
+  rate?: string;
+  notes?: string;
+}
+
+const initialClients: Client[] = [
   {
     id: '1',
     name: 'TechCorp',
@@ -18,6 +37,8 @@ const clients = [
     lastContact: '2 days ago',
     healthScore: 95,
     reEngagementAlert: false,
+    email: 'contact@techcorp.com',
+    company: 'TechCorp Inc.',
   },
   {
     id: '2',
@@ -28,6 +49,8 @@ const clients = [
     lastContact: '1 week ago',
     healthScore: 82,
     reEngagementAlert: false,
+    email: 'team@startupx.io',
+    company: 'StartupX',
   },
   {
     id: '3',
@@ -38,6 +61,8 @@ const clients = [
     lastContact: '3 weeks ago',
     healthScore: 65,
     reEngagementAlert: true,
+    email: 'hello@agencyz.com',
+    company: 'Agency Z LLC',
   },
   {
     id: '4',
@@ -48,6 +73,8 @@ const clients = [
     lastContact: '2 months ago',
     healthScore: 45,
     reEngagementAlert: true,
+    email: 'info@consultco.com',
+    company: 'ConsultCo',
   },
 ];
 
@@ -59,17 +86,86 @@ const recentProjects = [
 
 export function ClientsCRM() {
   const [activeTab, setActiveTab] = useState('clients');
-  const [selectedClient, setSelectedClient] = useState(clients[0]);
+  const [clients, setClients] = useState<Client[]>(initialClients);
+  const [selectedClient, setSelectedClient] = useState<Client>(clients[0]);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [showDetailModal, setShowDetailModal] = useState(false);
+  const [detailClient, setDetailClient] = useState<Client | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3000);
+  };
+
+  const handleAddClient = (data: any) => {
+    const newClient: Client = {
+      id: `client-${Date.now()}`,
+      name: data.name,
+      status: 'active',
+      totalRevenue: 0,
+      projects: 0,
+      lastContact: 'Just now',
+      healthScore: 100,
+      reEngagementAlert: false,
+      email: data.email,
+      company: data.company,
+      phone: data.phone,
+      website: data.website,
+      rate: data.rate,
+      notes: data.notes,
+    };
+    setClients(prev => [newClient, ...prev]);
+    setShowAddModal(false);
+    showToast(`Added "${data.name}" to clients`);
+  };
+
+  const handleOpenDetail = (client: Client) => {
+    setDetailClient(client);
+    setShowDetailModal(true);
+  };
+
+  const handleMessage = (client: Client) => {
+    showToast(`Opening message to ${client.name}...`);
+  };
+
+  const handleEmail = (client: Client) => {
+    if (client.email) {
+      window.open(`mailto:${client.email}`);
+    } else {
+      showToast(`No email available for ${client.name}`);
+    }
+  };
+
+  const handleSendReengagement = (client: Client) => {
+    showToast(`Re-engagement message sent to ${client.name}!`);
+    setClients(prev =>
+      prev.map(c =>
+        c.id === client.id ? { ...c, reEngagementAlert: false, lastContact: 'Just now' } : c
+      )
+    );
+  };
+
+  const handleScheduleReengagement = (client: Client) => {
+    showToast(`Re-engagement scheduled for ${client.name}`);
+  };
 
   return (
     <div className="space-y-6">
+      {/* Toast */}
+      {toast && (
+        <div className="fixed bottom-4 right-4 z-50 bg-foreground text-background px-4 py-3 rounded-lg text-sm font-medium shadow-lg animate-in fade-in slide-in-from-bottom-2 duration-200">
+          {toast}
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Clients</h1>
+          <h1 className="display-xl text-foreground">Clients</h1>
           <p className="text-sm text-muted-foreground mt-1">Manage relationships, track projects, and identify re-engagement opportunities</p>
         </div>
-        <Button className="bg-primary hover:bg-primary/90">
+        <Button className="bg-primary hover:bg-primary/90" onClick={() => setShowAddModal(true)}>
           <Plus className="w-4 h-4 mr-2" />
           Add Client
         </Button>
@@ -85,12 +181,15 @@ export function ClientsCRM() {
 
         {/* Client Portfolio Tab */}
         <TabsContent value="clients" className="mt-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {clients.map((client) => (
               <Card
                 key={client.id}
-                onClick={() => setSelectedClient(client)}
-                className={`p-6 cursor-pointer hover:shadow-md transition-all border-l-4 ${
+                onClick={() => {
+                  setSelectedClient(client);
+                  handleOpenDetail(client);
+                }}
+                className={`p-5 cursor-pointer hover:shadow-md transition-all border-l-[3px] ${
                   selectedClient.id === client.id
                     ? 'border-l-primary bg-primary-light'
                     : client.status === 'active'
@@ -131,30 +230,30 @@ export function ClientsCRM() {
 
                 <div className="space-y-3 border-t border-border pt-4">
                   <div className="flex items-center justify-between">
-                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Total Revenue</p>
+                    <p className="label-sm text-muted-foreground">Total Revenue</p>
                     <p className="text-lg font-bold text-foreground">${(client.totalRevenue / 1000).toFixed(1)}k</p>
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Projects</p>
+                    <p className="label-sm text-muted-foreground">Projects</p>
                     <p className="text-lg font-bold text-foreground">{client.projects}</p>
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Last Contact</p>
+                    <p className="label-sm text-muted-foreground">Last Contact</p>
                     <p className="text-sm text-muted-foreground">{client.lastContact}</p>
                   </div>
 
                   <div className="border-t border-border pt-3">
                     <div className="flex items-center justify-between mb-2">
-                      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Health Score</p>
+                      <p className="label-sm text-muted-foreground">Health Score</p>
                       <p className={`font-semibold ${client.healthScore >= 80 ? 'text-success' : client.healthScore >= 60 ? 'text-warning' : 'text-danger'}`}>
                         {client.healthScore}%
                       </p>
                     </div>
-                    <div className="w-full bg-muted rounded-full h-2">
+                    <div className="w-full bg-muted rounded h-2">
                       <div
-                        className={`h-2 rounded-full ${client.healthScore >= 80 ? 'bg-success' : client.healthScore >= 60 ? 'bg-warning' : 'bg-danger'}`}
+                        className={`h-2 rounded ${client.healthScore >= 80 ? 'bg-success' : client.healthScore >= 60 ? 'bg-warning' : 'bg-danger'}`}
                         style={{ width: `${client.healthScore}%` }}
                       />
                     </div>
@@ -162,11 +261,11 @@ export function ClientsCRM() {
                 </div>
 
                 <div className="flex gap-2 mt-4">
-                  <Button size="sm" variant="outline" className="flex-1">
+                  <Button size="sm" variant="outline" className="flex-1" onClick={(e) => { e.stopPropagation(); handleMessage(client); }}>
                     <MessageSquare className="w-4 h-4 mr-2" />
                     Message
                   </Button>
-                  <Button size="sm" variant="outline" className="flex-1">
+                  <Button size="sm" variant="outline" className="flex-1" onClick={(e) => { e.stopPropagation(); handleEmail(client); }}>
                     <Mail className="w-4 h-4 mr-2" />
                     Email
                   </Button>
@@ -178,7 +277,7 @@ export function ClientsCRM() {
 
         {/* Project History Tab */}
         <TabsContent value="projects" className="mt-6">
-          <Card className="p-6">
+          <Card className="p-5">
             <h3 className="font-semibold text-foreground mb-4">Recent Projects</h3>
             <div className="space-y-3">
               {recentProjects.map((project, idx) => (
@@ -210,7 +309,7 @@ export function ClientsCRM() {
 
         {/* Re-engagement Queue Tab */}
         <TabsContent value="reengagement" className="mt-6">
-          <Card className="p-6">
+          <Card className="p-5">
             <h3 className="font-semibold text-foreground mb-4">Clients Needing Re-engagement</h3>
             <div className="space-y-3">
               {clients
@@ -230,26 +329,35 @@ export function ClientsCRM() {
                     </div>
 
                     <div className="bg-card border border-border rounded p-3 mb-3">
-                      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">AI-drafted Message</p>
+                      <p className="label-sm text-muted-foreground mb-2">AI-drafted Message</p>
                       <p className="text-sm text-foreground">
-                        Hi {client.name}! I hope you're doing well. I wanted to reconnect and see if there are any upcoming projects you'd like assistance with.
+                        Hi {client.name}! I hope you&apos;re doing well. I wanted to reconnect and see if there are any upcoming projects you&apos;d like assistance with.
                       </p>
                     </div>
 
                     <div className="flex gap-2">
-                      <Button size="sm" className="flex-1 bg-primary hover:bg-primary/90">
+                      <Button size="sm" className="flex-1 bg-primary hover:bg-primary/90" onClick={() => handleSendReengagement(client)}>
                         Send
                       </Button>
-                      <Button size="sm" variant="outline" className="flex-1">
+                      <Button size="sm" variant="outline" className="flex-1" onClick={() => handleScheduleReengagement(client)}>
                         Schedule for Later
                       </Button>
                     </div>
                   </div>
                 ))}
+              {clients.filter(c => c.reEngagementAlert).length === 0 && (
+                <div className="text-center py-8">
+                  <p className="text-muted-foreground">All clients are up to date! 🎉</p>
+                </div>
+              )}
             </div>
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Modals */}
+      <AddClientModal isOpen={showAddModal} onClose={() => setShowAddModal(false)} onSubmit={handleAddClient} />
+      <ClientDetailModal isOpen={showDetailModal} onClose={() => setShowDetailModal(false)} client={detailClient} />
     </div>
   );
 }

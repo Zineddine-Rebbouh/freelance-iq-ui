@@ -10,8 +10,8 @@ const ibmPlexSans = IBM_Plex_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'FreelanceIQ - AI-Powered Job & Freelance Tracking Dashboard',
-  description: 'Intelligent job and freelance opportunity tracking with AI insights and market intelligence',
+  title: 'FreelanceIQ - Professional Job & Freelance Tracking Dashboard',
+  description: 'Intelligent job and freelance opportunity tracking with deep insights and market intelligence',
   generator: 'v0.app',
   icons: {
     icon: [

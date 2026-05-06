@@ -44,6 +44,8 @@ export function EarningsDashboard() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(null);
   const [selectedInvoiceAmount, setSelectedInvoiceAmount] = useState(0);
+  const [invoiceList, setInvoiceList] = useState(invoices);
+  const [toast, setToast] = useState<string | null>(null);
 
   const currentMonth = 9200;
   const target = 8000;
@@ -53,19 +55,40 @@ export function EarningsDashboard() {
 
   const concentrationRisk = clientProfitability[0].percentage;
 
+  const showToastMsg = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3000);
+  };
+
   const handleAddInvoice = (data: any) => {
-    console.log('[v0] New invoice:', data);
+    const newInvoice = {
+      id: `inv-${Date.now()}`,
+      client: data.client || 'New Client',
+      amount: Number(data.amount) || 0,
+      date: new Date().toISOString().split('T')[0],
+      status: 'pending',
+      dueDate: data.dueDate || '',
+      project: data.project || 'New Project',
+    };
+    setInvoiceList(prev => [newInvoice, ...prev]);
     setShowAddInvoiceModal(false);
+    showToastMsg(`Invoice for $${newInvoice.amount} created`);
   };
 
   const handleRecordPayment = (data: any) => {
-    console.log('[v0] Payment recorded:', data);
+    setInvoiceList(prev =>
+      prev.map(inv =>
+        inv.id === selectedInvoiceId ? { ...inv, status: 'paid' } : inv
+      )
+    );
     setShowPaymentModal(false);
+    showToastMsg('Payment recorded successfully');
   };
 
   const handleDeleteInvoice = () => {
-    console.log('[v0] Invoice deleted:', selectedInvoiceId);
+    setInvoiceList(prev => prev.filter(inv => inv.id !== selectedInvoiceId));
     setShowDeleteConfirm(false);
+    showToastMsg('Invoice deleted');
   };
 
   const openPaymentModal = (invoiceId: string, amount: number) => {
@@ -76,10 +99,17 @@ export function EarningsDashboard() {
 
   return (
     <div className="space-y-6">
+      {/* Toast */}
+      {toast && (
+        <div className="fixed bottom-4 right-4 z-50 bg-foreground text-background px-4 py-3 rounded-lg text-sm font-medium shadow-lg animate-in fade-in slide-in-from-bottom-2 duration-200">
+          {toast}
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Earnings</h1>
+          <h1 className="display-xl text-foreground">Earnings</h1>
           <p className="text-sm text-muted-foreground mt-1">Financial overview and revenue forecasting</p>
         </div>
         <Button className="bg-primary hover:bg-primary/90" onClick={() => setShowAddInvoiceModal(true)}>
@@ -93,7 +123,7 @@ export function EarningsDashboard() {
         <Card className="p-4">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Current Month</p>
+              <p className="label-sm text-muted-foreground">Current Month</p>
               <p className="text-3xl font-bold text-foreground mt-2">${(currentMonth / 1000).toFixed(1)}k</p>
               <p className={`text-xs mt-1 flex items-center gap-1 ${deltaPercent > 0 ? 'text-success' : 'text-danger'}`}>
                 {deltaPercent > 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
@@ -107,7 +137,7 @@ export function EarningsDashboard() {
         <Card className="p-4">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Monthly Target</p>
+              <p className="label-sm text-muted-foreground">Monthly Target</p>
               <p className="text-3xl font-bold text-foreground mt-2">${(target / 1000).toFixed(1)}k</p>
               <p className="text-xs text-success mt-1">On track (115%)</p>
             </div>
@@ -118,7 +148,7 @@ export function EarningsDashboard() {
         <Card className="p-4">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">90-Day Projection</p>
+              <p className="label-sm text-muted-foreground">90-Day Projection</p>
               <p className="text-3xl font-bold text-foreground mt-2">${(projection / 1000).toFixed(1)}k</p>
               <p className="text-xs text-muted-foreground mt-1">Confidence: 85%</p>
             </div>
@@ -129,7 +159,7 @@ export function EarningsDashboard() {
         <Card className={`p-4 border-l-4 ${concentrationRisk > 40 ? 'border-l-danger' : 'border-l-warning'}`}>
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Top Client Risk</p>
+              <p className="label-sm text-muted-foreground">Top Client Risk</p>
               <p className="text-3xl font-bold text-foreground mt-2">{concentrationRisk}%</p>
               <p className={`text-xs mt-1 ${concentrationRisk > 40 ? 'text-danger' : 'text-warning'} flex items-center gap-1`}>
                 <AlertCircle className="w-3 h-3" />
@@ -232,7 +262,7 @@ export function EarningsDashboard() {
           <Card className="p-6">
             <h3 className="font-semibold text-foreground mb-4">Recent Invoices</h3>
             <div className="space-y-3">
-              {invoices.map((invoice) => (
+              {invoiceList.map((invoice) => (
                 <div key={invoice.id} className="flex items-center justify-between p-3 border border-border rounded-lg hover:bg-muted/50 transition-colors">
                   <div className="flex-1">
                     <p className="font-medium text-foreground text-sm">{invoice.client}</p>

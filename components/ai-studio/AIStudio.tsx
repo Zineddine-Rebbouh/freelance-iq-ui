@@ -42,9 +42,9 @@ export function AIStudio({ masterId }: AIStudioProps) {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-foreground">AI Studio</h1>
+        <h1 className="text-2xl font-bold text-foreground">Pro Studio</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Tailor your CV, generate proposals, and create cover letters powered by AI
+          Tailor your CV, generate proposals, and create cover letters with automated assistance
         </p>
       </div>
 

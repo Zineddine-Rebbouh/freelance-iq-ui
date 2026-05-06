@@ -1,6 +1,8 @@
-import React from 'react';
+'use client';
+
+import React, { useState } from 'react';
 import OverviewWidget from './OverviewWidget';
-import { CheckCircle2, AlertCircle, Clock } from 'lucide-react';
+import { AlertCircle, Clock, CheckCircle2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface Task {
@@ -11,7 +13,7 @@ interface Task {
   completed: boolean;
 }
 
-const tasks: Task[] = [
+const initialTasks: Task[] = [
   {
     id: '1',
     title: 'Follow up with Acme Corp',
@@ -44,19 +46,19 @@ const tasks: Task[] = [
 
 const priorityConfig = {
   high: {
-    bg: 'bg-danger/10',
-    border: 'border-danger/20',
+    bg: 'bg-danger/5',
+    border: 'border-danger/15',
     text: 'text-danger',
     icon: AlertCircle,
   },
   medium: {
-    bg: 'bg-warning/10',
-    border: 'border-warning/20',
+    bg: 'bg-warning/5',
+    border: 'border-warning/15',
     text: 'text-warning',
     icon: Clock,
   },
   low: {
-    bg: 'bg-muted',
+    bg: 'bg-muted/50',
     border: 'border-border',
     text: 'text-muted-foreground',
     icon: CheckCircle2,
@@ -64,6 +66,14 @@ const priorityConfig = {
 };
 
 export default function TodaysTasksWidget() {
+  const [tasks, setTasks] = useState<Task[]>(initialTasks);
+
+  const toggleTask = (id: string) => {
+    setTasks(prev =>
+      prev.map(t => (t.id === id ? { ...t, completed: !t.completed } : t))
+    );
+  };
+
   const activeTasks = tasks.filter((t) => !t.completed);
   const completedTasks = tasks.filter((t) => t.completed);
 
@@ -75,7 +85,6 @@ export default function TodaysTasksWidget() {
       <div className="space-y-2">
         {activeTasks.map((task) => {
           const config = priorityConfig[task.priority];
-          const IconComponent = config.icon;
           return (
             <div
               key={task.id}
@@ -84,13 +93,16 @@ export default function TodaysTasksWidget() {
                 config.bg,
                 config.border
               )}
+              onClick={() => toggleTask(task.id)}
             >
               <div className="flex items-start gap-3">
                 <div className={`mt-0.5 flex-shrink-0 ${config.text}`}>
                   <input
                     type="checkbox"
-                    className="w-4 h-4 rounded cursor-pointer"
-                    defaultChecked={false}
+                    className="w-4 h-4 rounded cursor-pointer accent-primary"
+                    checked={task.completed}
+                    onChange={() => toggleTask(task.id)}
+                    onClick={(e) => e.stopPropagation()}
                   />
                 </div>
                 <div className="flex-1">
@@ -109,13 +121,14 @@ export default function TodaysTasksWidget() {
 
       {completedTasks.length > 0 && (
         <div className="mt-3 pt-3 border-t border-border">
-          <p className="text-xs font-medium text-muted-foreground mb-2">
+          <p className="label-sm text-muted-foreground mb-2">
             Completed ({completedTasks.length})
           </p>
           {completedTasks.map((task) => (
             <div
               key={task.id}
-              className="p-2 text-xs text-muted-foreground line-through opacity-60"
+              className="p-2 text-xs text-muted-foreground line-through opacity-60 cursor-pointer hover:opacity-80"
+              onClick={() => toggleTask(task.id)}
             >
               {task.title}
             </div>

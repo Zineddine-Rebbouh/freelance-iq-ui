@@ -171,10 +171,10 @@ export default function SignupPage() {
   };
 
   const platforms = [
-    { id: 'upwork', name: 'Upwork', icon: '⚡', color: 'from-green-400 to-green-600' },
-    { id: 'linkedin', name: 'LinkedIn', icon: '💼', color: 'from-blue-400 to-blue-600' },
-    { id: 'fiverr', name: 'Fiverr', icon: '✨', color: 'from-purple-400 to-purple-600' },
-    { id: 'direct', name: 'Direct Clients', icon: '🤝', color: 'from-orange-400 to-orange-600' },
+    { id: 'upwork', name: 'Upwork', color: 'from-green-400 to-green-600' },
+    { id: 'linkedin', name: 'LinkedIn', color: 'from-blue-400 to-blue-600' },
+    { id: 'fiverr', name: 'Fiverr', color: 'from-purple-400 to-purple-600' },
+    { id: 'direct', name: 'Direct Clients', color: 'from-orange-400 to-orange-600' },
   ];
 
   return (

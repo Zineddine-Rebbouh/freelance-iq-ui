@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
-import { Download, RefreshCw, CheckCircle, AlertCircle, XCircle } from 'lucide-react';
+import { Download, RefreshCw, CheckCircle, AlertCircle, XCircle, Zap } from 'lucide-react';
 
 interface CVData {
   name: string;
@@ -175,4 +175,3 @@ export function CVEditor({ masterCV }: CVEditorProps) {
   );
 }
 
-import { Zap } from 'lucide-react';

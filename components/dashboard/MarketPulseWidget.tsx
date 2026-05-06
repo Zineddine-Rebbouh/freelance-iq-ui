@@ -2,6 +2,7 @@ import React from 'react';
 import OverviewWidget from './OverviewWidget';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import Link from 'next/link';
 
 interface Skill {
   name: string;
@@ -47,15 +48,15 @@ export default function MarketPulseWidget() {
     <OverviewWidget
       title="Market Pulse"
       subtitle="Trending skills and market signals"
-      isAI={true}
+      isAI={false}
     >
       <div className="space-y-4">
         {/* Trending Skills */}
         <div>
-          <h3 className="text-sm font-semibold text-foreground mb-2">
+          <h3 className="label-sm text-foreground mb-3">
             Top Trending Skills
           </h3>
-          <div className="space-y-2">
+          <div className="space-y-3">
             {trendingSkills.map((skill) => (
               <div key={skill.name} className="text-xs">
                 <div className="flex items-center justify-between mb-1">
@@ -79,7 +80,13 @@ export default function MarketPulseWidget() {
                     )}
                   </div>
                 </div>
-                <div className="w-full bg-muted rounded-full h-1.5" />
+                {/* Fixed: demand bar now has inner fill */}
+                <div className="w-full bg-muted rounded h-1.5 overflow-hidden">
+                  <div
+                    className="h-full bg-primary rounded transition-all"
+                    style={{ width: `${skill.demand}%` }}
+                  />
+                </div>
                 <p className="text-muted-foreground mt-1">{skill.salaryRange}</p>
               </div>
             ))}
@@ -88,28 +95,28 @@ export default function MarketPulseWidget() {
 
         {/* Market Signals */}
         <div className="pt-2 border-t border-border">
-          <h3 className="text-sm font-semibold text-foreground mb-2">
+          <h3 className="label-sm text-foreground mb-3">
             Market Signals
           </h3>
           <div className="space-y-2">
             {marketSignals.map((signal) => {
               const bgColor = {
-                positive: 'bg-success/10',
-                neutral: 'bg-muted',
-                warning: 'bg-warning/10',
+                positive: 'bg-success/5',
+                neutral: 'bg-muted/50',
+                warning: 'bg-warning/5',
               }[signal.type];
 
               const borderColor = {
-                positive: 'border-success/20',
+                positive: 'border-success/15',
                 neutral: 'border-border',
-                warning: 'border-warning/20',
+                warning: 'border-warning/15',
               }[signal.type];
 
               return (
                 <div
                   key={signal.title}
                   className={cn(
-                    'p-2 rounded-lg border text-xs',
+                    'p-2.5 rounded-lg border text-xs',
                     bgColor,
                     borderColor
                   )}
@@ -123,6 +130,14 @@ export default function MarketPulseWidget() {
             })}
           </div>
         </div>
+
+        {/* Link to full Market Intel */}
+        <Link
+          href="/market-intel"
+          className="block text-center text-xs font-medium text-accent hover:underline pt-2"
+        >
+          View full Market Intelligence →
+        </Link>
       </div>
     </OverviewWidget>
   );

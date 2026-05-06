@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Sidebar from './Sidebar';
 import { NotificationCenter } from '@/components/common/NotificationCenter';
 import { ToastContainer, ToastType } from '@/components/common/Toast';
+import { Settings, User, Zap } from 'lucide-react';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -50,8 +51,14 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Top Header */}
         <header className="border-b border-border bg-card px-6 py-4 flex justify-between items-center">
-          <div>
-            <p className="text-sm text-muted-foreground">Good afternoon, Alex Chen</p>
+          <div className="flex items-center gap-4">
+            <div className="flex md:hidden items-center gap-2">
+              <div className="w-8 h-8 bg-primary rounded flex items-center justify-center text-white">
+                <Zap size={16} fill="currentColor" />
+              </div>
+              <span className="font-bold text-lg">FreelanceIQ</span>
+            </div>
+            <p className="hidden md:block text-sm text-muted-foreground">Good afternoon, Alex Chen</p>
           </div>
           <div className="flex items-center gap-4">
             <NotificationCenter />
@@ -60,14 +67,14 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               className="p-2 rounded-lg hover:bg-muted transition-colors"
               title="Settings"
             >
-              ⚙️
+              <Settings size={20} />
             </Link>
             <Link
               href="/login"
               className="p-2 rounded-lg hover:bg-muted transition-colors"
               title="Profile"
             >
-              👤
+              <User size={20} />
             </Link>
           </div>
         </header>

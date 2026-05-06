@@ -4,69 +4,62 @@ import React from 'react';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import PipelineSummaryWidget from '@/components/dashboard/PipelineSummaryWidget';
 import RevenueSummaryWidget from '@/components/dashboard/RevenueSummaryWidget';
-import AIInsightsWidget from '@/components/dashboard/AIInsightsWidget';
+import InsightsWidget from '@/components/dashboard/AIInsightsWidget';
 import TodaysTasksWidget from '@/components/dashboard/TodaysTasksWidget';
 import MarketPulseWidget from '@/components/dashboard/MarketPulseWidget';
+import Link from 'next/link';
 
 export default function DashboardPage() {
   return (
     <DashboardLayout>
       <div className="p-6 md:p-8">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold text-foreground font-display mb-2">
+        <div className="mb-10">
+          <h1 className="display-xl text-foreground mb-1">
             Welcome back, Alex
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-muted-foreground body-md">
             Here&apos;s what&apos;s happening with your freelance opportunities today.
           </p>
         </div>
 
-        {/* Dashboard Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {/* Left Column - Pipeline & Revenue */}
-          <div className="space-y-6">
+        {/* KPI Stats Row — dramatic numbers */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-5 mb-10">
+          <Link href="/pipeline" className="card-clean card-clean-accent group">
+            <p className="label-sm text-muted-foreground mb-3">Active Applications</p>
+            <p className="kpi-value text-primary">12</p>
+          </Link>
+          <Link href="/earnings" className="card-clean card-clean-accent group" style={{ borderLeftColor: 'var(--success)' }}>
+            <p className="label-sm text-muted-foreground mb-3">This Month</p>
+            <p className="kpi-value text-foreground">$8.5K</p>
+          </Link>
+          <div className="card-clean card-clean-accent" style={{ borderLeftColor: 'var(--accent)' }}>
+            <p className="label-sm text-muted-foreground mb-3">Response Rate</p>
+            <p className="kpi-value text-success">28%</p>
+          </div>
+          <Link href="/interviews" className="card-clean card-clean-accent group" style={{ borderLeftColor: 'var(--warning)' }}>
+            <p className="label-sm text-muted-foreground mb-3">Interviews</p>
+            <p className="kpi-value text-accent">5</p>
+          </Link>
+        </div>
+
+        {/* Dashboard Grid — increased gap */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {/* Left Column */}
+          <div className="space-y-8">
             <PipelineSummaryWidget />
             <TodaysTasksWidget />
           </div>
 
-          {/* Center Column - AI Insights */}
-          <div className="space-y-6">
+          {/* Center Column */}
+          <div className="space-y-8">
             <RevenueSummaryWidget />
-            <AIInsightsWidget />
+            <InsightsWidget />
           </div>
 
-          {/* Right Column - Market Pulse */}
-          <div className="space-y-6">
+          {/* Right Column */}
+          <div className="space-y-8">
             <MarketPulseWidget />
-          </div>
-        </div>
-
-        {/* Stats Footer */}
-        <div className="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-card p-4 rounded-lg border border-border">
-            <p className="text-sm text-muted-foreground">Active Applications</p>
-            <p className="text-2xl font-bold text-primary font-display mt-1">
-              12
-            </p>
-          </div>
-          <div className="bg-card p-4 rounded-lg border border-border">
-            <p className="text-sm text-muted-foreground">This Month</p>
-            <p className="text-2xl font-bold text-foreground font-display mt-1">
-              $8.5K
-            </p>
-          </div>
-          <div className="bg-card p-4 rounded-lg border border-border">
-            <p className="text-sm text-muted-foreground">Response Rate</p>
-            <p className="text-2xl font-bold text-success font-display mt-1">
-              28%
-            </p>
-          </div>
-          <div className="bg-card p-4 rounded-lg border border-border">
-            <p className="text-sm text-muted-foreground">Interviews</p>
-            <p className="text-2xl font-bold text-accent font-display mt-1">
-              5
-            </p>
           </div>
         </div>
       </div>

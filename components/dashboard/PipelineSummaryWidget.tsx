@@ -1,6 +1,7 @@
 import React from 'react';
 import OverviewWidget from './OverviewWidget';
 import { Progress } from '@/components/ui/progress';
+import Link from 'next/link';
 
 interface PipelineStage {
   stage: string;
@@ -37,16 +38,22 @@ export default function PipelineSummaryWidget() {
                   {stage.count}
                 </span>
               </div>
-              <Progress value={percentage} className="h-2" />
+              <Progress value={percentage} className="h-1.5" />
             </div>
           );
         })}
       </div>
       <div className="mt-4 pt-4 border-t border-border">
-        <div className="flex justify-between">
+        <div className="flex justify-between items-center">
           <span className="text-sm font-medium text-foreground">Total</span>
           <span className="text-lg font-bold text-primary">{total}</span>
         </div>
+        <Link
+          href="/pipeline"
+          className="block text-center text-xs font-medium text-primary hover:underline mt-3"
+        >
+          View Pipeline →
+        </Link>
       </div>
     </OverviewWidget>
   );

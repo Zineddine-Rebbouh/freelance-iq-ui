@@ -15,7 +15,7 @@ export function ColumnsModal({ isOpen, onClose, onApply }: ColumnsModalProps) {
     { id: 'company', label: 'Company', visible: true },
     { id: 'title', label: 'Job Title', visible: true },
     { id: 'budget', label: 'Budget', visible: true },
-    { id: 'matchScore', label: 'AI Match Score', visible: true },
+    { id: 'matchScore', label: 'Match Score', visible: true },
     { id: 'platform', label: 'Platform', visible: true },
     { id: 'posted', label: 'Posted Date', visible: true },
     { id: 'deadline', label: 'Deadline', visible: false },

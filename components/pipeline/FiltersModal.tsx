@@ -105,7 +105,7 @@ export function FiltersModal({ isOpen, onClose, onApply }: FiltersModalProps) {
 
           {/* Match Score */}
           <div>
-            <label className="block text-sm font-medium mb-3">AI Match Score</label>
+            <label className="block text-sm font-medium mb-3">Match Score</label>
             <input
               type="range"
               min="0"

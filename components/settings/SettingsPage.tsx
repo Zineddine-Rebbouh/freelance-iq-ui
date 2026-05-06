@@ -13,14 +13,16 @@ interface ConnectedPlatform {
 }
 
 const platforms: ConnectedPlatform[] = [
-  { name: 'Upwork', icon: '💼', connected: true, lastSync: '2 hours ago' },
-  { name: 'LinkedIn', icon: '🔗', connected: true, lastSync: '1 day ago' },
-  { name: 'Fiverr', icon: '⭐', connected: false },
+  { name: 'Upwork', icon: '', connected: true, lastSync: '2 hours ago' },
+  { name: 'LinkedIn', icon: '', connected: true, lastSync: '1 day ago' },
+  { name: 'Fiverr', icon: '', connected: false },
 ];
 
 export function SettingsPage() {
-  const [activeTab, setActiveTab] = useState<'profile' | 'platforms' | 'notifications' | 'ai-settings' | 'billing' | 'security' | 'integrations'>('profile');
+  const [activeTab, setActiveTab] = useState<'profile' | 'platforms' | 'notifications' | 'model-settings' | 'billing' | 'security' | 'integrations'>('profile');
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const [platformsState, setPlatformsState] = useState(platforms);
   const [notifications, setNotifications] = useState({
     newOpportunities: true,
     interviews: true,
@@ -30,20 +32,33 @@ export function SettingsPage() {
     clientMessages: true,
   });
 
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3000);
+  };
+
   const handleSave = () => {
     setSaveSuccess(true);
+    showToast('Settings saved successfully');
     setTimeout(() => setSaveSuccess(false), 2000);
   };
 
-  const tabs = ['profile', 'platforms', 'notifications', 'ai-settings', 'billing', 'security', 'integrations'] as const;
+  const tabs = ['profile', 'platforms', 'notifications', 'model-settings', 'billing', 'security', 'integrations'] as const;
 
   return (
     <div className="space-y-8">
       {/* Page Header */}
       <div>
-        <h1 className="text-3xl font-bold text-foreground">Settings</h1>
+        <h1 className="display-xl text-foreground">Settings</h1>
         <p className="text-muted-foreground mt-1">Manage your account, preferences, and integrations</p>
       </div>
+
+      {/* Toast */}
+      {toast && (
+        <div className="fixed bottom-4 right-4 z-50 bg-foreground text-background px-4 py-3 rounded-lg text-sm font-medium shadow-lg animate-in fade-in slide-in-from-bottom-2 duration-200">
+          {toast}
+        </div>
+      )}
 
       {/* Success Message */}
       {saveSuccess && (
@@ -74,11 +89,11 @@ export function SettingsPage() {
             <h2 className="heading-md mb-4">Profile Information</h2>
             <div className="space-y-4">
               <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-2xl">👤</div>
+                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">USER</div>
                 <div>
                   <p className="font-medium">Alex Chen</p>
                   <p className="text-sm text-muted-foreground">Frontend Developer • React Specialist</p>
-                  <Button size="sm" variant="outline" className="mt-2">Change Avatar</Button>
+                  <Button size="sm" variant="outline" className="mt-2" onClick={() => showToast('Avatar upload dialog would open here')}>Change Avatar</Button>
                 </div>
               </div>
             </div>
@@ -93,11 +108,11 @@ export function SettingsPage() {
                   <p className="text-sm text-muted-foreground">Uploaded 2 weeks ago</p>
                 </div>
                 <div className="flex gap-2">
-                  <Button size="sm" variant="outline">Update</Button>
-                  <Button size="sm" variant="outline" className="text-danger">Remove</Button>
+                  <Button size="sm" variant="outline" onClick={() => showToast('CV upload dialog would open')}>Update</Button>
+                  <Button size="sm" variant="outline" className="text-danger" onClick={() => showToast('CV removed')}>Remove</Button>
                 </div>
               </div>
-              <p className="text-sm text-muted-foreground">This is your master CV. The AI Studio will tailor copies for each opportunity.</p>
+              <p className="text-sm text-muted-foreground">This is your master CV. The Pro Studio will tailor copies for each opportunity.</p>
             </div>
           </Card>
 
@@ -110,7 +125,7 @@ export function SettingsPage() {
                 className="w-full px-3 py-2 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
                 defaultValue="8000"
               />
-              <Button className="w-full">Save Target</Button>
+              <Button className="w-full" onClick={handleSave}>Save Target</Button>
             </div>
           </Card>
         </div>
@@ -138,10 +153,16 @@ export function SettingsPage() {
                     {platform.connected ? (
                       <>
                         <Badge className="bg-success/10 text-success">Connected</Badge>
-                        <Button size="sm" variant="outline">Disconnect</Button>
+                        <Button size="sm" variant="outline" onClick={() => {
+                          setPlatformsState(prev => prev.map(p => p.name === platform.name ? { ...p, connected: false } : p));
+                          showToast(`${platform.name} disconnected`);
+                        }}>Disconnect</Button>
                       </>
                     ) : (
-                      <Button size="sm">Connect</Button>
+                      <Button size="sm" onClick={() => {
+                        setPlatformsState(prev => prev.map(p => p.name === platform.name ? { ...p, connected: true, lastSync: 'Just now' } : p));
+                        showToast(`${platform.name} connected successfully!`);
+                      }}>Connect</Button>
                     )}
                   </div>
                 </div>
@@ -171,29 +192,7 @@ export function SettingsPage() {
                   />
                 </div>
               ))}
-            </div>
-          </Card>
-
-          <Card className="p-6">
-            <h2 className="text-xl font-bold mb-4 text-foreground">AI Model Preferences</h2>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium mb-2">Interview Question Difficulty</label>
-                <select className="w-full px-3 py-2 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary">
-                  <option>Medium</option>
-                  <option>Easy</option>
-                  <option>Hard</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">AI Tone Preference</label>
-                <select className="w-full px-3 py-2 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary">
-                  <option>Professional & Formal</option>
-                  <option>Conversational</option>
-                  <option>Friendly</option>
-                </select>
-              </div>
-              <Button className="w-full">Save Preferences</Button>
+              <Button className="w-full" onClick={handleSave}>Save Preferences</Button>
             </div>
           </Card>
         </div>
@@ -203,7 +202,7 @@ export function SettingsPage() {
       {activeTab === 'ai-settings' && (
         <div className="space-y-6">
           <Card className="p-6">
-            <h2 className="text-xl font-bold mb-4 text-foreground">AI Model Preferences</h2>
+            <h2 className="text-xl font-bold mb-4 text-foreground">Model Preferences</h2>
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium mb-2">Interview Question Difficulty</label>
@@ -214,7 +213,7 @@ export function SettingsPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">AI Tone Preference</label>
+                <label className="block text-sm font-medium mb-2">Tone Preference</label>
                 <select className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-input">
                   <option>Professional & Formal</option>
                   <option>Conversational</option>
@@ -251,13 +250,13 @@ export function SettingsPage() {
                 </div>
                 <ul className="text-sm space-y-2 text-muted-foreground">
                   <li>✓ Unlimited applications tracking</li>
-                  <li>✓ AI CV & proposal tailoring</li>
+                  <li>✓ CV & proposal tailoring</li>
                   <li>✓ Interview preparation</li>
                   <li>✓ Market intelligence feed</li>
                 </ul>
               </div>
-              <Button variant="outline" className="w-full">View All Plans</Button>
-              <Button variant="outline" className="w-full">Manage Billing</Button>
+              <Button variant="outline" className="w-full" onClick={() => showToast('Pricing plans would open in a new tab')}>View All Plans</Button>
+              <Button variant="outline" className="w-full" onClick={() => showToast('Billing management would open')}>Manage Billing</Button>
             </div>
           </Card>
 
@@ -266,15 +265,15 @@ export function SettingsPage() {
             <div className="space-y-4">
               <div className="border border-border rounded-lg p-4 flex justify-between items-center">
                 <div className="flex items-center gap-3">
-                  <span className="text-2xl">💳</span>
+                  <div className="w-8 h-8 bg-muted rounded flex items-center justify-center text-xs">VISA</div>
                   <div>
                     <p className="font-medium">Visa ending in 4242</p>
                     <p className="text-sm text-muted-foreground">Expires 12/26</p>
                   </div>
                 </div>
-                <Button size="sm" variant="outline">Edit</Button>
+                <Button size="sm" variant="outline" onClick={() => showToast('Payment method editor would open')}>Edit</Button>
               </div>
-              <Button variant="outline" className="w-full">Add Payment Method</Button>
+              <Button variant="outline" className="w-full" onClick={() => showToast('Add payment method form would appear')}>Add Payment Method</Button>
             </div>
           </Card>
         </div>
@@ -305,7 +304,7 @@ export function SettingsPage() {
           <Card className="p-6">
             <h2 className="text-xl font-bold mb-4 text-foreground">Two-Factor Authentication</h2>
             <p className="text-sm text-muted-foreground mb-4">Add an extra layer of security to your account</p>
-            <Button variant="outline" className="w-full">Enable 2FA</Button>
+            <Button variant="outline" className="w-full" onClick={() => showToast('2FA setup wizard would open')}>Enable 2FA</Button>
           </Card>
 
           <Card className="p-6">
@@ -323,7 +322,7 @@ export function SettingsPage() {
                   <p className="font-medium text-sm">Safari on iPhone</p>
                   <p className="text-xs text-muted-foreground">Last active: 2 hours ago</p>
                 </div>
-                <Button size="sm" variant="outline" className="text-danger">Sign out</Button>
+                <Button size="sm" variant="outline" className="text-danger" onClick={() => showToast('Signed out of session')}>Sign out</Button>
               </div>
             </div>
           </Card>
@@ -338,10 +337,10 @@ export function SettingsPage() {
             <p className="text-sm text-muted-foreground mb-6">Connect external tools to enhance your workflow</p>
             <div className="space-y-3">
               {[
-                { name: 'Slack', connected: true, icon: '💬', description: 'Get notifications in Slack' },
-                { name: 'Google Calendar', connected: false, icon: '📅', description: 'Sync your calendar events' },
-                { name: 'Stripe', connected: true, icon: '💳', description: 'Track invoice payments' },
-                { name: 'Zapier', connected: false, icon: '⚡', description: 'Automate workflows' },
+                { name: 'Slack', connected: true, icon: '', description: 'Get notifications in Slack' },
+                { name: 'Google Calendar', connected: false, icon: '', description: 'Sync your calendar events' },
+                { name: 'Stripe', connected: true, icon: '', description: 'Track invoice payments' },
+                { name: 'Zapier', connected: false, icon: '', description: 'Automate workflows' },
               ].map(integration => (
                 <div key={integration.name} className="flex items-center justify-between p-4 border border-border rounded-lg">
                   <div className="flex items-center gap-3">
@@ -352,9 +351,9 @@ export function SettingsPage() {
                     </div>
                   </div>
                   {integration.connected ? (
-                    <Button size="sm" variant="outline" className="text-danger">Disconnect</Button>
+                    <Button size="sm" variant="outline" className="text-danger" onClick={() => showToast(`${integration.name} disconnected`)}>Disconnect</Button>
                   ) : (
-                    <Button size="sm" className="bg-primary hover:bg-primary/90">Connect</Button>
+                    <Button size="sm" className="bg-primary hover:bg-primary/90" onClick={() => showToast(`${integration.name} connected`)}>Connect</Button>
                   )}
                 </div>
               ))}
@@ -364,7 +363,10 @@ export function SettingsPage() {
           <Card className="p-6">
             <h2 className="text-xl font-bold mb-4 text-foreground">API Keys</h2>
             <p className="text-sm text-muted-foreground mb-4">Manage API keys for programmatic access</p>
-            <Button variant="outline" className="w-full">Generate New Key</Button>
+            <Button variant="outline" className="w-full" onClick={() => {
+                const key = 'fiq_' + Math.random().toString(36).substring(2, 15);
+                showToast(`API Key generated: ${key}`);
+              }}>Generate New Key</Button>
           </Card>
         </div>
       )}

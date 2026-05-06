@@ -58,7 +58,7 @@ export function OpportunityDetail({ opportunity, onClose, onAction }: Opportunit
         <div className="bg-primary/5 border-b border-border px-6 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground mb-1">AI Match Score</p>
+              <p className="text-sm text-muted-foreground mb-1">Match Score</p>
               <div className="flex items-baseline gap-2">
                 <span className={`text-3xl font-bold ${getMatchColor(opportunity.matchScore).split(' ')[0]}`}>
                   {opportunity.matchScore}%

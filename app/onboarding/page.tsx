@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Zap } from 'lucide-react';
 
 export default function OnboardingPage() {
   const [step, setStep] = useState(1);
@@ -15,9 +16,9 @@ export default function OnboardingPage() {
       <div className="max-w-4xl mx-auto p-8">
         {/* Header */}
         <div className="mb-12">
-          <div className="flex items-center justify-center gap-2 mb-6">
-            <div className="w-12 h-12 bg-primary rounded-lg flex items-center justify-center text-white font-bold text-xl">
-              FQ
+          <div className="flex items-center justify-center gap-3 mb-6">
+            <div className="w-12 h-12 bg-primary rounded-lg flex items-center justify-center text-white">
+              <Zap size={24} fill="currentColor" />
             </div>
             <h1 className="text-3xl font-display font-bold">Welcome to FreelanceIQ</h1>
           </div>
@@ -52,10 +53,10 @@ export default function OnboardingPage() {
 
             <div className="space-y-4 mb-8">
               {[
-                { name: 'Upwork', icon: '💼', description: 'Connect your Upwork account', active: true },
-                { name: 'LinkedIn', icon: '🔗', description: 'Sync LinkedIn job applications', active: true },
-                { name: 'Fiverr', icon: '⭐', description: 'Import Fiverr gigs', active: false },
-                { name: 'Or paste a job URL', icon: '🔗', description: 'Add any job posting directly', active: true },
+                { name: 'Upwork', icon: '', description: 'Connect your Upwork account', active: true },
+                { name: 'LinkedIn', icon: '', description: 'Sync LinkedIn job applications', active: true },
+                { name: 'Fiverr', icon: '', description: 'Import Fiverr gigs', active: false },
+                { name: 'Or paste a job URL', icon: '', description: 'Add any job posting directly', active: true },
               ].map(platform => (
                 <div
                   key={platform.name}
@@ -84,7 +85,7 @@ export default function OnboardingPage() {
             </div>
 
             <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 mb-8">
-              <p className="text-sm font-medium mb-2">💡 Pro Tip</p>
+              <p className="text-sm font-medium mb-2">Pro Tip</p>
               <p className="text-sm text-muted-foreground">
                 Connect at least one platform to populate your dashboard with real opportunities. You can always add more later in Settings.
               </p>
@@ -156,7 +157,7 @@ export default function OnboardingPage() {
 
             <div className="space-y-6 mb-8">
               <div>
-                <label className="block text-sm font-medium mb-3">How often would you like AI insights?</label>
+                <label className="block text-sm font-medium mb-3">How often would you like insights?</label>
                 <div className="space-y-2">
                   {[
                     { label: 'Daily', desc: 'Get insights every morning' },

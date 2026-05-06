@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { Zap } from 'lucide-react';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -22,13 +23,13 @@ export default function LoginPage() {
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center text-white font-bold text-lg">
-              FQ
+          <div className="flex items-center justify-center gap-3 mb-4">
+            <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center text-white">
+              <Zap size={20} fill="currentColor" />
             </div>
             <h1 className="text-2xl font-display font-bold">FreelanceIQ</h1>
           </div>
-          <p className="text-muted-foreground">AI-Powered Job & Freelance Tracking</p>
+          <p className="text-muted-foreground">Professional Job & Freelance Tracking</p>
         </div>
 
         {/* Login Card */}
@@ -84,11 +85,9 @@ export default function LoginPage() {
 
           <div className="space-y-3">
             <Button variant="outline" className="w-full" onClick={() => alert('Google OAuth integration coming soon')}>
-              <span className="mr-2">🔐</span>
               Sign in with Google
             </Button>
             <Button variant="outline" className="w-full" onClick={() => alert('GitHub OAuth integration coming soon')}>
-              <span className="mr-2">💻</span>
               Sign in with GitHub
             </Button>
           </div>

@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ChevronRight, Clock, DollarSign } from 'lucide-react';
 
@@ -24,16 +23,10 @@ interface OpportunityCardProps {
   onClick?: (id: string) => void;
 }
 
-const getMatchScoreBgColor = (score: number) => {
-  if (score >= 80) return 'bg-success/10 border-success/30';
-  if (score >= 50) return 'bg-warning/10 border-warning/30';
-  return 'bg-danger/10 border-danger/30';
-};
-
-const getMatchScoreTextColor = (score: number) => {
-  if (score >= 80) return 'text-success';
-  if (score >= 50) return 'text-warning';
-  return 'text-danger';
+const getMatchScoreStyle = (score: number) => {
+  if (score >= 80) return 'bg-success/10 text-success border-success/20';
+  if (score >= 50) return 'bg-warning/10 text-warning border-warning/20';
+  return 'bg-danger/10 text-danger border-danger/20';
 };
 
 const getMatchScoreLabel = (score: number) => {
@@ -49,52 +42,53 @@ export function OpportunityCard({ opportunity, onAdvanceStage, onClick }: Opport
   return (
     <div
       onClick={() => onClick?.(opportunity.id)}
-      className="group bg-card border border-border rounded-lg p-4 hover:shadow-md hover:border-primary/50 transition-all cursor-pointer space-y-3"
+      className="kanban-card space-y-3"
     >
-      {/* Header with Company and Logo */}
+      {/* Header with Company */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           {opportunity.logo && (
-            <img src={opportunity.logo} alt={opportunity.company} className="w-8 h-8 rounded mb-2" />
+            <img src={opportunity.logo} alt={opportunity.company} className="w-8 h-8 rounded-md mb-2" />
           )}
-          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{opportunity.company}</p>
+          <p className="label-sm text-muted-foreground">{opportunity.company}</p>
           <p className="text-sm font-semibold text-foreground truncate mt-1">{opportunity.title}</p>
         </div>
-        <div className={`flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center border-2 font-semibold text-sm ${getMatchScoreBgColor(opportunity.matchScore)} ${getMatchScoreTextColor(opportunity.matchScore)}`}>
-          {opportunity.matchScore}
-        </div>
+        {/* Match score as small pill, not big circle */}
+        <span className={`match-pill border ${getMatchScoreStyle(opportunity.matchScore)}`}>
+          {opportunity.matchScore}%
+        </span>
       </div>
 
-      {/* Match Score Badge */}
+      {/* Match Score Label Badge */}
       <div>
-        <Badge variant="secondary" className={`text-xs font-medium ${opportunity.matchScore >= 80 ? 'bg-success/20 text-success border-success/30' : opportunity.matchScore >= 50 ? 'bg-warning/20 text-warning border-warning/30' : 'bg-danger/20 text-danger border-danger/30'}`}>
+        <span className={`match-pill border ${getMatchScoreStyle(opportunity.matchScore)}`}>
           {getMatchScoreLabel(opportunity.matchScore)}
-        </Badge>
+        </span>
       </div>
 
       {/* Rate and Deadline Row */}
       <div className="flex items-center justify-between text-sm">
         <div className="flex items-center gap-2 text-muted-foreground">
           <DollarSign className="w-4 h-4" />
-          <span className="font-mono">{opportunity.rate}</span>
+          <span className="font-mono text-xs">{opportunity.rate}</span>
         </div>
         {opportunity.deadline && (
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <Clock className="w-4 h-4" />
+          <div className="flex items-center gap-1.5 text-muted-foreground">
+            <Clock className="w-3.5 h-3.5" />
             <span className="text-xs">{opportunity.deadline}</span>
           </div>
         )}
       </div>
 
-      {/* Skills */}
+      {/* Skills — no rounded-full */}
       <div className="flex flex-wrap gap-1">
         {opportunity.skills.slice(0, 3).map((skill, i) => (
-          <span key={i} className="text-xs px-2 py-1 bg-primary-light text-primary rounded-full font-medium">
+          <span key={i} className="skill-tag">
             {skill}
           </span>
         ))}
         {opportunity.skills.length > 3 && (
-          <span className="text-xs px-2 py-1 bg-muted text-muted-foreground rounded-full font-medium">
+          <span className="text-xs px-2 py-0.5 bg-muted text-muted-foreground rounded-md font-medium">
             +{opportunity.skills.length - 3}
           </span>
         )}

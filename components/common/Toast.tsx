@@ -42,7 +42,7 @@ export function Toast({ id, type, title, message, duration = 5000, onClose }: To
   };
 
   return (
-    <div className={`flex items-start gap-3 p-4 rounded-lg border ${bgColors[type]} animate-in fade-in slide-in-from-top-2 duration-300`}>
+    <div className={`flex items-start gap-3 p-4 rounded-lg border ${bgColors[type]} animate-in fade-in slide-in-from-bottom-2 duration-300`}>
       <div className={textColors[type]}>{icons[type]}</div>
       <div className="flex-1">
         <p className={`font-medium ${textColors[type]}`}>{title}</p>
@@ -65,7 +65,7 @@ interface ToastContainerProps {
 
 export function ToastContainer({ toasts, onClose }: ToastContainerProps) {
   return (
-    <div className="fixed top-4 right-4 z-50 space-y-3 max-w-sm">
+    <div className="fixed bottom-4 right-4 z-50 space-y-3 max-w-sm">
       {toasts.map(toast => (
         <Toast key={toast.id} {...toast} onClose={onClose} />
       ))}

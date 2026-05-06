@@ -81,11 +81,11 @@ ${masterCV.name}`);
           className="w-full bg-accent hover:bg-accent/90 text-accent-foreground"
         >
           <Zap className="w-4 h-4 mr-2" />
-          {isGenerating ? 'Generating...' : 'Generate AI Proposal'}
+          {isGenerating ? 'Generating...' : 'Generate Professional Proposal'}
         </Button>
 
         <Card className="bg-primary-light border border-primary/20 p-4">
-          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">AI Features</p>
+          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">Smart Features</p>
           <ul className="text-xs text-muted-foreground space-y-1">
             <li>✓ Tone matching based on client analysis</li>
             <li>✓ Personalized with your experience</li>
@@ -101,7 +101,7 @@ ${masterCV.name}`);
             <div className="flex items-center justify-between">
               <h3 className="font-semibold text-foreground">Generated Proposal</h3>
               <Badge variant="secondary" className="text-xs bg-success/20 text-success border-success/30">
-                AI Generated
+                Smart Generated
               </Badge>
             </div>
 

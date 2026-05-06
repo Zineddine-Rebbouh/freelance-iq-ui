@@ -1,6 +1,5 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
-import { Card } from '@/components/ui/card';
 
 interface OverviewWidgetProps {
   title: string;
@@ -18,27 +17,22 @@ export default function OverviewWidget({
   isAI = false,
 }: OverviewWidgetProps) {
   return (
-    <Card
+    <div
       className={cn(
-        'p-6 rounded-lg border border-border',
-        isAI && 'border-l-4 border-l-accent',
+        isAI ? 'card-ai' : 'card-clean',
         className
       )}
     >
-      <div className="flex items-start justify-between mb-4">
+      <div className="flex items-start justify-between mb-5">
         <div>
-          <h2 className="text-lg font-semibold text-foreground">{title}</h2>
+          <h2 className="heading-md text-foreground">{title}</h2>
           {subtitle && (
             <p className="text-sm text-muted-foreground mt-1">{subtitle}</p>
           )}
         </div>
-        {isAI && (
-          <div className="px-2 py-1 bg-accent/10 rounded text-xs font-medium text-accent">
-            AI
-          </div>
-        )}
+
       </div>
       <div className="space-y-3">{children}</div>
-    </Card>
+    </div>
   );
 }

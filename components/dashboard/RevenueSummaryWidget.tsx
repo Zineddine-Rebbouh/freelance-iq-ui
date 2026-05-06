@@ -17,15 +17,15 @@ export default function RevenueSummaryWidget() {
       <div className="space-y-4">
         {/* Current vs Target */}
         <div className="grid grid-cols-2 gap-3">
-          <div className="bg-primary-light rounded-lg p-3">
-            <p className="text-xs text-muted-foreground mb-1">Current Month</p>
-            <p className="text-2xl font-bold text-primary font-display">
+          <div className="bg-primary-light rounded-lg p-4">
+            <p className="label-sm text-muted-foreground mb-2">Current Month</p>
+            <p className="kpi-value-sm text-primary">
               ${(currentMonth / 1000).toFixed(1)}K
             </p>
           </div>
-          <div className="bg-muted rounded-lg p-3">
-            <p className="text-xs text-muted-foreground mb-1">Target</p>
-            <p className="text-2xl font-bold text-foreground font-display">
+          <div className="bg-muted rounded-lg p-4">
+            <p className="label-sm text-muted-foreground mb-2">Target</p>
+            <p className="kpi-value-sm text-foreground">
               ${(target / 1000).toFixed(1)}K
             </p>
           </div>
@@ -43,11 +43,11 @@ export default function RevenueSummaryWidget() {
         </div>
 
         {/* Remaining */}
-        <div className="flex items-center gap-2 p-3 bg-warning/10 rounded-lg border border-warning/20">
+        <div className="flex items-center gap-2 p-3 bg-warning/5 rounded-lg border border-warning/15">
           <TrendingUp size={16} className="text-warning flex-shrink-0" />
           <div>
-            <p className="text-xs text-muted-foreground">Remaining to target</p>
-            <p className="text-sm font-semibold text-foreground">
+            <p className="label-sm text-muted-foreground">Remaining to target</p>
+            <p className="text-sm font-semibold text-foreground mt-1">
               ${difference.toLocaleString()}
             </p>
           </div>
@@ -56,9 +56,9 @@ export default function RevenueSummaryWidget() {
 
       {/* Top Client */}
       <div className="mt-4 pt-4 border-t border-border">
-        <p className="text-xs text-muted-foreground mb-2">Top Client</p>
+        <p className="label-sm text-muted-foreground mb-2">Top Client</p>
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
             <span className="text-xs font-bold text-primary">TC</span>
           </div>
           <div>
